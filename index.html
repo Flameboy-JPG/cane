@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hey Cane — Smart Cane for Blind Users</title>
+<meta name="description" content="Hey Cane: Raspberry Pi smart cane with obstacle warnings, GPS guidance, Hey Cane chatbot, SIM, fingerprint lock and a 3D printable black/red shell.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">HC</span> HEY CANE</a>
+  <nav>
+    <a href="#details">Details</a><a href="#viewer">3D Model</a><a href="#assembly">Assembly</a><a href="#pricing">Pricing</a>
+  </nav>
+  <button class="btn small red" id="downloadTop">Download 3D files</button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker">2026–2027 Raspberry Pi Initiative · Jersey City</p>
+    <h1>A smart cane that talks, guides and warns.</h1>
+    <p class="lead">Hey Cane helps blind users move safely and independently. Ultrasonic sensors and vibration warn first, the middle camera identifies obstacles, GPS guides to saved places, and “Hey Cane” answers by voice.</p>
+    <div class="hero-actions">
+      <a class="btn red" href="#viewer">View the 3D model</a>
+      <button class="btn ghost" id="downloadHero">Download printable ZIP</button>
+    </div>
+    <div class="stats">
+      <div><strong>1200 mm</strong><span>adult size</span></div>
+      <div><strong>600 mm</strong><span>camera exact middle</span></div>
+      <div><strong>~520 g</strong><span>printed shell</span></div>
+      <div><strong>$73</strong><span>build estimate</span></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <img id="heroPreview" alt="Hey Cane black and red 3D model preview">
+    <div class="hero-card-label">Black shell · red locking collars · everything inside</div>
+  </div>
+</section>
+
+<section id="details" class="section">
+  <p class="kicker">Project details</p>
+  <h2>Everything inside one cane</h2>
+  <div class="grid cards">
+    <article><h3>🦯 Safety first</h3><p>Forward and downward obstacle sensors trigger vibration instantly. Camera AI then says what it sees — person, chair, door, bicycle, car, stairs or clear path.</p></article>
+    <article><h3>🎙️ “Hey Cane” chatbot</h3><p>Tiny offline chatbot and voice commands on the Pi. Full chatbot through home/school Wi-Fi, phone hotspot, or SIM data. Safety warnings interrupt it.</p></article>
+    <article><h3>📍 GPS + saved places</h3><p>Outdoor GPS, offline Jersey City maps, saved home/school places and spoken directions. Website sync by Wi-Fi, hotspot, SIM or Bluetooth.</p></article>
+    <article><h3>📶 SIM calls + texts</h3><p>SIM7670G LTE + GPS board inside the cane. The SIM card is the plan; the board is the cellular radio. Carrier VoLTE must be tested.</p></article>
+    <article><h3>🔐 Fingerprint lock</h3><p>Private places, contacts and account data stay locked. Safety warnings and SOS still work while locked. Fingerprints and passwords never sync.</p></article>
+    <article><h3>🔋 USB-C rechargeable</h3><p>Battery, charging board, wires, speaker, microphone, vibration motor and microSD data chip all fit inside. No outside box, no hanging wires.</p></article>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <h3>How it works</h3>
+      <ol>
+        <li>Sensors measure distance many times per second.</li>
+        <li>Too close → handle vibrates immediately.</li>
+        <li>Camera identifies the obstacle and speaks it.</li>
+        <li>GPS + offline maps guide to saved places.</li>
+        <li>Data chip stores everything offline; wireless mirror syncs to app/website when connected.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Honest limits</h3>
+      <ul>
+        <li>Camera target: at least 90/100 correct outdoors — tested, not promised.</li>
+        <li>GPS outdoors only.</li>
+        <li>Full chatbot needs internet; tiny chatbot works offline.</li>
+        <li>Battery life gets tested, not guessed.</li>
+        <li>No face recognition. No fingerprint/password syncing.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="viewer" class="section viewer-section">
+  <p class="kicker">Interactive model · coded from scratch · no external 3D library</p>
+  <h2>Rotate it. Zoom it. Take it apart.</h2>
+  <p class="muted">Drag to rotate 360°. Scroll or pinch to zoom. Click any cane section and it pulls away to show the mechanism inside.</p>
+
+  <div class="viewer-shell">
+    <div class="viewer-toolbar">
+      <div class="mode-group" role="group" aria-label="Model mode">
+        <button class="mode active" data-mode="color">Color</button>
+        <button class="mode" data-mode="mono">No color</button>
+        <button class="mode" data-mode="xray">See-through</button>
+        <button class="mode" data-mode="inside">Inside</button>
+        <button class="mode" data-mode="exploded">Exploded</button>
+      </div>
+      <div class="tool-group">
+        <button id="zoomOut" title="Zoom out">−</button>
+        <button id="zoomIn" title="Zoom in">+</button>
+        <button id="spinBtn">Spin</button>
+        <button id="resetBtn">Reset</button>
+        <button id="labelsBtn" class="active">Labels</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div id="labels"></div>
+      <div class="axis">X →&nbsp;&nbsp;Y ↑&nbsp;&nbsp;Z ⟳</div>
+      <div class="hint">Drag rotate · wheel zoom · click a section</div>
+    </div>
+
+    <aside class="inspector" id="inspector">
+      <p class="kicker">Selected piece</p>
+      <h3 id="pieceTitle">Whole cane</h3>
+      <p id="pieceText">Click the handle, battery section, Pi/SIM section, camera section, sensor section, lower shaft or tip. The piece pulls away and its inside mechanism is shown.</p>
+      <ul id="pieceList"></ul>
+      <button class="btn ghost" id="putBack">Put piece back</button>
+    </aside>
+  </div>
+
+  <div class="piece-buttons" id="pieceButtons"></div>
+</section>
+
+<section id="assembly" class="section">
+  <p class="kicker">Hand assembly</p>
+  <h2>Push. Twist. Lock. No tools.</h2>
+  <div class="grid steps">
+    <article><strong>1</strong><h3>Lay out sections</h3><p>Handle → battery → Pi/SIM → camera → sensors → lower shaft → tip.</p></article>
+    <article><strong>2</strong><h3>Slide trays in</h3><p>Electronics trays slide on rails. Snap clips click by hand.</p></article>
+    <article><strong>3</strong><h3>Run wires inside</h3><p>Rear wire channel through every section. Leave slack at joints.</p></article>
+    <article><strong>4</strong><h3>Push coupler in</h3><p>Long 64 mm coupler with four bayonet lugs enters straight slots.</p></article>
+    <article><strong>5</strong><h3>Twist 20°</strong><p>Lugs lock into side slots. Center ring seats sections evenly.</p></article>
+    <article><strong>6</strong><h3>Lock red collar</h3><p>Slide collar over joint and twist tight by hand. Grip ribs help.</p></article>
+    <article><strong>7</strong><h3>Push covers in</h3><p>Buttons, fingerprint ring, speaker cover and USB-C cover snap in.</p></article>
+    <article><strong>8</strong><h3>Strength test</h3><p>Pull each joint, twist gently, tap tip. Nothing should slide or pinch wires.</p></article>
+  </div>
+  <div class="panel wide">
+    <h3>Print guide</h3>
+    <p><strong>Black filament:</strong> handle, sections, couplers, trays, bracket, tip. <strong>Red filament:</strong> locking collars, accent rings, button caps, fingerprint bezel, speaker/USB covers, reflective ring.</p>
+    <p>PETG preferred, PLA okay for prototype · 0.2 mm layers · 3 walls · 15–20% gyroid infill · tree supports for handle/windows · longest section 200 mm · about 520 g total.</p>
+    <button class="btn red" id="downloadAssembly">Download 3D printable ZIP</button>
+  </div>
+</section>
+
+<section id="pricing" class="section">
+  <p class="kicker">Pricing</p>
+  <h2>About $73 to build</h2>
+  <div class="split">
+    <div class="panel">
+      <table>
+        <tr><td>Raspberry Pi</td><td>$0 free</td></tr>
+        <tr><td>microSD data chip</td><td>$6</td></tr>
+        <tr><td>Mini camera</td><td>$6</td></tr>
+        <tr><td>Fingerprint sensor</td><td>$8</td></tr>
+        <tr><td>SIM7670G LTE + GPS + antennas</td><td>$21</td></tr>
+        <tr><td>Sensors, mic, speaker, charging, battery, wires, small parts</td><td>$27</td></tr>
+        <tr><td>3D printing, about 520 g</td><td>~$5</td></tr>
+        <tr class="total"><td>Build total</td><td>~$73</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Budget options</h3>
+      <p><strong>Full version $73:</strong> built-in SIM calls/texts/data, chatbot anywhere with signal.</p>
+      <p><strong>Cut version about $52:</strong> remove SIM board. Chatbot still works on Wi-Fi/phone hotspot; offline safety, GPS, reminders and music stay.</p>
+      <p><strong>SIM plan:</strong> about $8/month cheapest monthly test, adult account. Lycamobile deal is $108 upfront for 12 months.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker">Design notes</p>
+  <h2>Final layout</h2>
+  <img id="notesPreview" class="notes-img" alt="Hey Cane labeled final layout notes">
+</section>
+</main>
+
+<footer>
+  <strong>HEY CANE</strong> · Raspberry Pi Initiative project · Adult size 1200 mm, tall option 1300 mm · Camera exact middle · Black + red · Hand assembly
+</footer>
+
+<script src="assets-data.js"></script>
+<script src="download-data.js"></script>
+<script src="viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
