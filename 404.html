@@ -6,7 +6,7 @@
 (function(){
   var parts=location.pathname.split('/').filter(Boolean);
   var code=parts[parts.length-1]||'';
-  if(/^hc1[A-Za-z0-9_-]+$/.test(code)){
+  if(/^hc[12][A-Za-z0-9_-]+$/.test(code)){
     location.replace('/cane/#'+code);
   }else{
     location.replace('/cane/');
