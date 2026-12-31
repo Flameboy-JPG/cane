@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hey Cane — Smart Cane for Blind Users</title>
 <meta name="description" content="Hey Cane: Raspberry Pi smart cane with obstacle warnings, GPS guidance, Hey Cane chatbot, SIM, fingerprint lock and a 3D printable black/red shell.">
-<link rel="stylesheet" href="style.css?v=20261230c">
+<link rel="stylesheet" href="style.css?v=20261230d">
 </head>
 <body>
 <header class="topbar">
@@ -77,6 +77,13 @@
 </section>
 
 <section id="viewer" class="section viewer-section">
+  <div class="shared-banner" id="sharedBanner" hidden>
+    <p class="kicker">Shared Hey Cane model</p>
+    <h2 id="sharedTitle">Shared model</h2>
+    <p id="sharedNote" class="muted"></p>
+    <a class="btn ghost" href="/cane/">See full Hey Cane site</a>
+    <a class="btn red" href="/cane/#custom">Make your own model</a>
+  </div>
   <p class="kicker">Interactive model · coded from scratch · no external 3D library</p>
   <h2>Rotate it. Zoom it. Take it apart.</h2>
   <p class="muted">Drag to rotate 360°. Scroll or pinch to zoom. Click sections to take <strong>multiple pieces off at once</strong>. Small labeled pieces appear inside opened sections — click one to zoom in on only that piece.</p>
@@ -129,7 +136,11 @@
         <button data-preset="candy">🍭 Candy</button>
       </div>
     </div>
-    <div class="color-grid" id="colorGrid"></div>
+    <div>
+      <div class="color-grid" id="colorGrid"></div>
+      <label class="share-field">Your name<input id="shareName" type="text" maxlength="40" placeholder="Type your name"></label>
+      <label class="share-field">Note<textarea id="shareNote" maxlength="180" rows="3" placeholder="Write a note for whoever opens your link"></textarea></label>
+    </div>
     <div class="custom-actions">
       <button class="btn red" id="saveColors">Save to this device</button>
       <button class="btn ghost" id="shareColors">Generate share code</button>
@@ -197,9 +208,9 @@
   <strong>HEY CANE</strong> · Raspberry Pi Initiative project · Adult size 1200 mm, tall option 1300 mm · Camera exact middle · Black + red · Hand assembly
 </footer>
 
-<script src="assets-data.js?v=20261230c"></script>
-<script src="download-data.js?v=20261230c"></script>
-<script src="viewer.js?v=20261230c"></script>
-<script src="app.js?v=20261230c"></script>
+<script src="assets-data.js?v=20261230d"></script>
+<script src="download-data.js?v=20261230d"></script>
+<script src="viewer.js?v=20261230d"></script>
+<script src="app.js?v=20261230d"></script>
 </body>
 </html>

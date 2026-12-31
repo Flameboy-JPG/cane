@@ -51,26 +51,45 @@
     if(updateInputs)for(const k of KEYS)if(colors[k])inputs[k].value=colors[k];
   }
   function encodeColors(colors){
-    const bytes=[];
-    for(const k of KEYS){const n=parseInt(colors[k].slice(1),16);bytes.push((n>>16)&255,(n>>8)&255,n&255);}
-    let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
-    return 'hc1'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const payload={c:KEYS.map(k=>colors[k]),n:document.getElementById('shareName').value.trim().slice(0,40),t:document.getElementById('shareNote').value.trim().slice(0,180)};
+    const bin=unescape(encodeURIComponent(JSON.stringify(payload)));
+    return 'hc2'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }
   function decodeColors(code){
-    if(!code||!code.startsWith('hc1'))return null;
+    if(!code)return null;
     try{
-      let b64=code.slice(3).replace(/-/g,'+').replace(/_/g,'/');
-      while(b64.length%4)b64+='=';
-      const bin=atob(b64);if(bin.length<24)return null;
-      const o={};
-      KEYS.forEach((k,i)=>{o[k]='#'+[0,1,2].map(j=>bin.charCodeAt(i*3+j).toString(16).padStart(2,'0')).join('');});
-      return o;
+      if(code.startsWith('hc2')){
+        let b64=code.slice(3).replace(/-/g,'+').replace(/_/g,'/');
+        while(b64.length%4)b64+='=';
+        const payload=JSON.parse(decodeURIComponent(escape(atob(b64))));
+        const o={};KEYS.forEach((k,i)=>o[k]=payload.c[i]);
+        return {colors:o,name:payload.n||'',note:payload.t||''};
+      }
+      if(code.startsWith('hc1')){
+        let b64=code.slice(3).replace(/-/g,'+').replace(/_/g,'/');
+        while(b64.length%4)b64+='=';
+        const bin=atob(b64);if(bin.length<24)return null;
+        const o={};
+        KEYS.forEach((k,i)=>{o[k]='#'+[0,1,2].map(j=>bin.charCodeAt(i*3+j).toString(16).padStart(2,'0')).join('');});
+        return {colors:o,name:'',note:''};
+      }
     }catch(e){return null;}
+    return null;
   }
   // load order: share code in URL > saved local > defaults
   const urlCode=(location.hash||'').replace(/^#\/?/,'')||new URLSearchParams(location.search).get('c')||'';
   const fromUrl=decodeColors(urlCode);
-  if(fromUrl){applyColors(fromUrl);document.getElementById('shareOut').textContent='Loaded shared color scheme: '+urlCode;}
+  if(fromUrl){
+    applyColors(fromUrl.colors);
+    document.body.classList.add('shared-model');
+    const banner=document.getElementById('sharedBanner');banner.hidden=false;
+    document.getElementById('sharedTitle').textContent=fromUrl.name?fromUrl.name+"'s Hey Cane model":'Shared Hey Cane model';
+    document.getElementById('sharedNote').textContent=fromUrl.note||'';
+    document.getElementById('shareName').value=fromUrl.name;
+    document.getElementById('shareNote').value=fromUrl.note;
+    document.getElementById('shareOut').textContent='Loaded shared color scheme: '+urlCode;
+    setTimeout(()=>document.getElementById('viewer').scrollIntoView(),50);
+  }
   else{
     try{const saved=JSON.parse(localStorage.getItem('hey-cane-colors')||'null');if(saved)applyColors(saved);}catch(e){}
   }

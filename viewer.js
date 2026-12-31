@@ -228,7 +228,7 @@ function draw(){
 }
 function updateLabels(){
  labelsEl.innerHTML='';
- if(!labelsOn)return;
+ if(!labelsOn||focused)return;
  for(const piece of PIECES){
   let p=[...piece.label];
   if(mode==='exploded')p[2]+=explodeZ[piece.id];
