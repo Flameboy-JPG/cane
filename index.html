@@ -24,6 +24,7 @@
     <p class="lead">Hey Cane helps blind users move safely and independently. Ultrasonic sensors and vibration warn first, the middle camera identifies obstacles, GPS guides to saved places, and “Hey Cane” answers by voice.</p>
     <div class="hero-actions">
       <a class="btn red" href="#viewer">View the 3D model</a>
+      <a class="btn ghost" href="#custom">Make your own model</a>
       <button class="btn ghost" id="downloadHero">Download printable ZIP</button>
     </div>
     <div class="stats">
@@ -78,7 +79,7 @@
 <section id="viewer" class="section viewer-section">
   <p class="kicker">Interactive model · coded from scratch · no external 3D library</p>
   <h2>Rotate it. Zoom it. Take it apart.</h2>
-  <p class="muted">Drag to rotate 360°. Scroll or pinch to zoom. Click any cane section and it pulls away to show the mechanism inside.</p>
+  <p class="muted">Drag to rotate 360°. Scroll or pinch to zoom. Click sections to take <strong>multiple pieces off at once</strong>. Small labeled pieces appear inside opened sections — click one to zoom in on only that piece.</p>
 
   <div class="viewer-shell">
     <div class="viewer-toolbar">
@@ -115,6 +116,28 @@
   </div>
 
   <div class="piece-buttons" id="pieceButtons"></div>
+  <div class="custom-panel" id="custom">
+    <div>
+      <p class="kicker">Make your own model</p>
+      <h3>Change color per part</h3>
+      <p class="muted">Pick a color for every section and the accent collars. Save it on this device, then generate a share code link. Anyone opening your link sees your exact color scheme.</p>
+      <div class="presets">
+        <button data-preset="flame">🔥 Flame</button>
+        <button data-preset="ocean">🌊 Ocean</button>
+        <button data-preset="galaxy">🌌 Galaxy</button>
+        <button data-preset="gold">👑 Gold</button>
+        <button data-preset="candy">🍭 Candy</button>
+      </div>
+    </div>
+    <div class="color-grid" id="colorGrid"></div>
+    <div class="custom-actions">
+      <button class="btn red" id="saveColors">Save to this device</button>
+      <button class="btn ghost" id="shareColors">Generate share code</button>
+      <button class="btn ghost" id="resetColors">Reset black + red</button>
+      <p id="shareOut" class="share-out"></p>
+    </div>
+  </div>
+
 </section>
 
 <section id="assembly" class="section">

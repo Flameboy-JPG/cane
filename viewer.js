@@ -25,6 +25,27 @@ const PIECES=[
   list:['Replaceable tip socket','Rubber grip end','Twist-lock joint','Tap strength test']}
 ];
 window.HEY_CANE_PIECES=PIECES;
+const SUBPIECES=[
+ {id:'fingerprint',piece:'handle',name:'Fingerprint sensor',center:[0,20,1148],text:'Unlocks private places, contacts and account data. Safety warnings and SOS still work while locked. Fingerprint data never leaves the cane.',list:['Top handle recess','Red bezel ring','Local-only matching','Locks private data']},
+ {id:'buttons',piece:'handle',name:'Talk / SOS / Music buttons',center:[0,20,1108],text:'Three real buttons you can feel. Talk starts Hey Cane, SOS calls for help, Music controls songs. No screen needed.',list:['Talk button','SOS button','Music button','Snap-in button caps']},
+ {id:'speaker',piece:'handle',name:'Speaker + microphone',center:[0,16,1068],text:'Small speaker says warnings and chatbot answers. Microphone listens for Hey Cane, commands and calls.',list:['Speaker grille','Microphone hole','Voice warnings','Bluetooth headphones optional']},
+ {id:'vibration',piece:'handle',name:'Vibration motor',center:[72,-4,1162],text:'Instant warning motor inside the grip. It buzzes before camera AI finishes, and stronger buzz means closer danger.',list:['Inside grip','Instant danger buzz','Stronger = closer','Works while locked']},
+ {id:'battery-pack',piece:'battery',name:'Battery pack',center:[0,0,925],text:'Protected rechargeable battery inside the cane. It powers Pi, camera, sensors, SIM, speaker and vibration. Real battery life gets tested.',list:['Protected pack','Tray + snap clips','USB-C rechargeable','No outside box']},
+ {id:'charging',piece:'battery',name:'USB-C charging board',center:[0,8,835],text:'Charging and boost board. Plug USB-C into the handle slot, red cover snaps shut after.',list:['USB-C slot','Charge protection','Boost power for Pi','Snap cover']},
+ {id:'pi',piece:'pisim',name:'Raspberry Pi Zero 2 W',center:[0,0,772],text:'The brain. Runs safety, camera AI, voice commands, tiny offline chatbot, alarms, reminders, music and saved places.',list:['One board only','Wi-Fi + Bluetooth','Camera connector','512 MB RAM plan']},
+ {id:'microsd',piece:'pisim',name:'microSD data chip',center:[11,5,745],text:'Offline data chip inside the cane. Stores account, saved places, contacts, reminders, maps, music and sync queue.',list:['Works offline','Saved places','Offline maps','Wireless mirror sync']},
+ {id:'sim',piece:'pisim',name:'SIM7670G LTE + GPS board',center:[0,-8,718],text:'Cellular radio board. The SIM card is the plan, this board is the radio. Adds LTE data, calls, texts and GPS.',list:['LTE data','Voice calls + texts','GPS built in','Carrier test needed']},
+ {id:'antennas',piece:'pisim',name:'LTE + GPS antennas',center:[0,-13,760],text:'Antennas run inside the section so SIM and GPS signals can get out without anything hanging outside the cane.',list:['LTE antenna','GPS antenna','Inside shell','Outdoor GPS']},
+ {id:'camera-module',piece:'camera',name:'Mini camera',center:[0,12,600],text:'Camera at 600 mm, exact middle of the cane. It identifies obstacles after sensors warn. Target at least 90/100 correct outdoors.',list:['Exact middle','Clear lens window','Object AI','No face recognition']},
+ {id:'camera-board',piece:'camera',name:'Camera bracket + cable',center:[0,-10,600],text:'Bracket holds camera tilted slightly up. Ribbon cable runs inside to the Pi, no outside wires.',list:['Tilted bracket','Ribbon cable','Inside wire channel','Replaceable module']},
+ {id:'obstacle-sensors',piece:'sensors',name:'Obstacle sensors',center:[0,14,418],text:'Ultrasonic sensors measure distance many times per second and trigger vibration instantly, before camera AI speaks.',list:['Forward sensors','Angled drop sensor','Instant vibration','Camera confirms']},
+ {id:'motion',piece:'sensors',name:'Motion sensor',center:[0,-8,345],text:'Detects cane movement, taps, falls and direction changes. Helps safety warnings and activity tracking.',list:['Tap detection','Fall detection','Movement tracking','Low power']},
+ {id:'wire-channel',piece:'lower',name:'Wire channel',center:[0,-10,200],text:'All wires run through the rear channel inside every section. Nothing hangs outside, nothing gets pinched at joints.',list:['Rear channel','Slack at joints','No outside wires','Hand assembly']},
+ {id:'reflective',piece:'lower',name:'Reflective ring',center:[0,0,165],text:'Red reflective ring makes the cane easier to see at night. Prints red or uses reflective strip.',list:['Night visibility','Red accent','Replaceable strip','Lower shaft']},
+ {id:'tip-socket',piece:'tip',name:'Replaceable tip',center:[0,0,45],text:'Tip pushes and twists on by hand. When it wears down, replace only the tip, not the whole cane.',list:['Twist-lock','Rubber grip','Replaceable','Tap test']}
+];
+window.HEY_CANE_SUBPIECES=SUBPIECES;
+
 
 const canvas=document.getElementById('gl'), stage=document.getElementById('stage'), labelsEl=document.getElementById('labels');
 const gl=canvas.getContext('webgl',{alpha:true,antialias:true});
@@ -43,12 +64,12 @@ const loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),c:g
 mvp:gl.getUniformLocation(prog,'mvp'),mv:gl.getUniformLocation(prog,'mv')};
 
 // geometry builder
-let verts=[];
+let verts=[];let currentSub=null;
 function tri(a,b,c,color,piece,internal){
  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
  const l=Math.hypot(...n)||1;n=n.map(x=>x/l);
- for(const p of [a,b,c]) verts.push({p,n,c:color,piece,internal:!!internal});
+ for(const p of [a,b,c]) verts.push({p,n,c:color,piece,internal:!!internal,sub:currentSub||piece});
 }
 function quad(a,b,c,d,color,piece,internal){tri(a,b,c,color,piece,internal);tri(a,c,d,color,piece,internal);}
 function box(cx,cy,cz,sx,sy,sz,color,piece,internal){
@@ -109,34 +130,46 @@ for(const z of [1020,820,700,500,300,100]){
   box(r*Math.cos(a),r*Math.sin(a),z,4,4,24,DARKRED,piece);}
 }
 // internal mechanisms
-box(0,0,925,30,15,145,YELLOW,'battery',true);box(0,8,835,28,4,36,GREEN,'battery',true);
-box(0,0,772,30,5,65,GREEN,'pisim',true);box(11,5,745,11,2,15,BLACK2,'pisim',true);
-box(0,-8,718,32,6,40,BLUE,'pisim',true);cyl(-13,-13,760,2,95,CYAN,'pisim',true,'z',10);cyl(13,-13,760,2,95,RED,'pisim',true,'z',10);
-box(0,8,600,25,12,25,BLACK2,'camera',true);cyl(0,16,600,8,8,CYAN,'camera',true,'y',28);
-box(0,-10,600,28,4,70,GREEN,'camera',true);
-cyl(0,12,445,8,14,GRAY,'sensors',true,'y',24);cyl(0,12,390,8,14,GRAY,'sensors',true,'y',24);
-box(0,-8,345,24,5,34,BLUE,'sensors',true);
-cyl(0,12,1148,9,7,GRAY,'handle',true,'y',24);cyl(0,12,1068,13,8,GRAY,'handle',true,'y',28);
-cyl(72,-4,1162,9,24,YELLOW,'handle',true,'x',20);box(0,-8,1108,30,5,42,GREEN,'handle',true);
-box(0,-10,200,7,5,180,CYAN,'lower',true);box(0,-8,55,18,6,55,GRAY,'tip',true);
+currentSub='battery-pack';box(0,0,925,30,15,145,YELLOW,'battery',true);currentSub='charging';box(0,8,835,28,4,36,GREEN,'battery',true);
+currentSub='pi';box(0,0,772,30,5,65,GREEN,'pisim',true);currentSub='microsd';box(11,5,745,11,2,15,BLACK2,'pisim',true);
+currentSub='sim';box(0,-8,718,32,6,40,BLUE,'pisim',true);currentSub='antennas';cyl(-13,-13,760,2,95,CYAN,'pisim',true,'z',10);cyl(13,-13,760,2,95,RED,'pisim',true,'z',10);
+currentSub='camera-module';box(0,8,600,25,12,25,BLACK2,'camera',true);cyl(0,16,600,8,8,CYAN,'camera',true,'y',28);
+currentSub='camera-board';box(0,-10,600,28,4,70,GREEN,'camera',true);
+currentSub='obstacle-sensors';cyl(0,12,445,8,14,GRAY,'sensors',true,'y',24);cyl(0,12,390,8,14,GRAY,'sensors',true,'y',24);
+currentSub='motion';box(0,-8,345,24,5,34,BLUE,'sensors',true);
+currentSub='fingerprint';cyl(0,12,1148,9,7,GRAY,'handle',true,'y',24);currentSub='speaker';cyl(0,12,1068,13,8,GRAY,'handle',true,'y',28);currentSub='buttons';box(0,14,1108,34,5,18,RED,'handle',true);
+currentSub='vibration';cyl(72,-4,1162,9,24,YELLOW,'handle',true,'x',20);currentSub='buttons';box(0,-8,1108,30,5,42,GREEN,'handle',true);
+currentSub='wire-channel';box(0,-10,200,7,5,180,CYAN,'lower',true);currentSub='reflective';cyl(0,0,165,17.6,18,RED,'lower',true);currentSub='tip-socket';box(0,-8,55,18,6,55,GRAY,'tip',true);
 // wire spine
-cyl(0,-13,600,2.2,1080,CYAN,'lower',true,'z',10);
+currentSub='wire-channel';cyl(0,-13,600,2.2,1080,CYAN,'lower',true,'z',10);currentSub=null;
 
-let mode='color',selected=null,labelsOn=true,spinning=false;
+let mode='color',selected=new Set(),focused=null,labelsOn=true,spinning=false;
+let pieceColors={handle:'#11141c',battery:'#11141c',pisim:'#11141c',camera:'#11141c',sensors:'#11141c',lower:'#11141c',tip:'#11141c',accent:'#e82632'};
+function hexRgb(h){const n=parseInt(h.slice(1),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
+window.setCaneColors=function(colors){pieceColors={...pieceColors,...colors};};
+window.getCaneColors=function(){return {...pieceColors};};
 let yaw=-.55,pitch=.18,zoom=1,panX=0,panY=0;
 const explodeZ={handle:150,battery:90,pisim:45,camera:0,sensors:-45,lower:-95,tip:-150};
 
 function buildBuffer(){
  const data=[];
  for(const v of verts){
-  const isSel=selected===v.piece;
-  if(v.internal && mode==='color' && !isSel) continue;
-  if(v.internal && mode==='mono' && !isSel) continue;
+  const isSel=selected.has(v.piece);
+  if(focused && v.sub!==focused) continue;
+  if(v.internal && mode==='color' && !isSel && !focused) continue;
+  if(v.internal && mode==='mono' && !isSel && !focused) continue;
   let p=[...v.p];
   if(mode==='exploded' && !v.internal) p[2]+=explodeZ[v.piece]||0;
   if(isSel && !v.internal){p[0]+=190;p[1]+=35;}
+  if(focused){const fc=SUBPIECES.find(x=>x.id===focused).center;p=[p[0]-fc[0],p[1]-fc[1],p[2]-fc[2]+600];}
   if(isSel && v.internal){p[0]-=25;}
   let c=v.c,a=1;
+  if(!v.internal && mode!=='mono'){
+    const isAccent=(v.c===RED||v.c===DARKRED);
+    c=hexRgb(isAccent?pieceColors.accent:(pieceColors[v.piece]||'#11141c'));
+    if(v.c===BLACK2)c=c.map(x=>Math.min(1,x*1.7+.04));
+    if(v.c===CYAN||v.c===GRAY)c=v.c;
+  }
   if(mode==='mono') c=[.72,.75,.80];
   if(mode==='xray' && !v.internal) a=.20;
   if(mode==='inside' && !v.internal) a=.07;
@@ -199,10 +232,18 @@ function updateLabels(){
  for(const piece of PIECES){
   let p=[...piece.label];
   if(mode==='exploded')p[2]+=explodeZ[piece.id];
-  if(selected===piece.id)p[0]+=190;
+  if(selected.has(piece.id))p[0]+=190;
   const s=project(p);if(s.behind)continue;
   const el=document.createElement('div');el.className='label';el.textContent=piece.name;
   el.style.left=(s.x+58)+'px';el.style.top=s.y+'px';labelsEl.appendChild(el);
+ }
+ if(!focused){
+  for(const sub of SUBPIECES){
+   if(!selected.has(sub.piece))continue;
+   const s=project(sub.center);if(s.behind)continue;
+   const el=document.createElement('div');el.className='label sub-label';el.textContent=sub.name;
+   el.style.left=(s.x-92)+'px';el.style.top=s.y+'px';labelsEl.appendChild(el);
+  }
  }
 }
 // interaction
@@ -224,6 +265,13 @@ stage.addEventListener('touchmove',e=>{
 stage.addEventListener('touchend',()=>pinch=0);
 function pick(e){
  const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(!focused){
+  for(const sub of SUBPIECES){
+   if(!selected.has(sub.piece))continue;
+   const s=project(sub.center);
+   if(Math.hypot(x-s.x,y-s.y)<70){focusSub(sub.id);return;}
+  }
+ }
  let best=null,bestD=1e9;
  for(const piece of PIECES){
   const a=project([0,0,piece.z[0]]),b=project([0,0,piece.z[1]]);
@@ -236,20 +284,35 @@ function pick(e){
  if(best&&bestD<95)selectPiece(best.id);
 }
 function selectPiece(id){
- selected=id;
+ focused=null;
+ if(selected.has(id))selected.delete(id);else selected.add(id);
  const piece=PIECES.find(p=>p.id===id);
- document.getElementById('pieceTitle').textContent=piece.title;
- document.getElementById('pieceText').textContent=piece.text;
- document.getElementById('pieceList').innerHTML=piece.list.map(x=>`<li>${x}</li>`).join('');
- document.querySelectorAll('#pieceButtons button').forEach(b=>b.classList.toggle('active',b.dataset.piece===id));
+ if(selected.size===0){
+  document.getElementById('pieceTitle').textContent='Whole cane';
+  document.getElementById('pieceText').textContent='Click sections to take multiple pieces off at once. Small labeled pieces appear inside opened sections — click one to zoom in on only that piece.';
+  document.getElementById('pieceList').innerHTML='';
+ }else{
+  document.getElementById('pieceTitle').textContent=[...selected].map(x=>PIECES.find(p=>p.id===x).name).join(' + ')+' open';
+  document.getElementById('pieceText').textContent=piece.text+' Click another section to take that piece off too. Click a small labeled piece inside to zoom in on only it.';
+  document.getElementById('pieceList').innerHTML=piece.list.map(x=>`<li>${x}</li>`).join('');
+ }
+ document.querySelectorAll('#pieceButtons button').forEach(b=>b.classList.toggle('active',selected.has(b.dataset.piece)));
 }
+function focusSub(id){
+ focused=id;zoom=2.7;yaw=-.45;pitch=.12;
+ const sub=SUBPIECES.find(x=>x.id===id);
+ document.getElementById('pieceTitle').textContent=sub.name;
+ document.getElementById('pieceText').textContent=sub.text;
+ document.getElementById('pieceList').innerHTML=sub.list.map(x=>`<li>${x}</li>`).join('')+'<li><strong>Press Put piece back to see the whole cane again.</strong></li>';
+}
+window.focusCaneSub=focusSub;
 window.selectCanePiece=selectPiece;
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));
 });
 document.getElementById('zoomIn').onclick=()=>zoom=Math.min(3.2,zoom*1.2);
 document.getElementById('zoomOut').onclick=()=>zoom=Math.max(.45,zoom/1.2);
-document.getElementById('resetBtn').onclick=()=>{yaw=-.55;pitch=.18;zoom=1;selected=null;
+document.getElementById('resetBtn').onclick=()=>{yaw=-.55;pitch=.18;zoom=1;selected.clear();focused=null;document.querySelectorAll('#pieceButtons button').forEach(b=>b.classList.remove('active'));
  document.getElementById('pieceTitle').textContent='Whole cane';
  document.getElementById('pieceText').textContent='Click a section. The piece pulls away and its inside mechanism is shown.';
  document.getElementById('pieceList').innerHTML='';};

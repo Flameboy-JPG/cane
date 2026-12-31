@@ -92,3 +92,11 @@ Cut version without SIM board: about $52 build; chatbot still works on Wi-Fi/pho
 - `app.js` — download + piece buttons
 - `assets-data.js` — embedded preview images
 - `download-data.js` — embedded printable ZIP download data
+
+## Make your own model
+
+- Take multiple sections off at once
+- Small labeled pieces inside opened sections; click one to zoom in on only that piece
+- Change color per part + accent collars, presets included
+- Save colors on your device
+- Generate a share-code link like `https://flameboy-jpg.github.io/cane/hc1...` — anyone opening it sees your exact color scheme

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hey Cane</title>
+<script>
+// Share-code links look like /cane/hc1AbC123... GitHub Pages serves this 404
+// page for that path; send the code to the real site as a hash.
+(function(){
+  var parts=location.pathname.split('/').filter(Boolean);
+  var code=parts[parts.length-1]||'';
+  if(/^hc1[A-Za-z0-9_-]+$/.test(code)){
+    location.replace('/cane/#'+code);
+  }else{
+    location.replace('/cane/');
+  }
+})();
+</script></head>
+<body>Opening Hey Cane…</body></html>

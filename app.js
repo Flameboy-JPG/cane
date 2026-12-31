@@ -1,4 +1,4 @@
-// Hey Cane page actions. Download is rebuilt in the browser from embedded ZIP data.
+// Hey Cane page actions: download, piece buttons, custom colors + share codes.
 (function(){
   if(window.HEY_CANE_IMAGES){
     document.getElementById('heroPreview').src=window.HEY_CANE_IMAGES.preview;
@@ -25,4 +25,71 @@
   for(const id of ['downloadTop','downloadHero','downloadAssembly']){
     const el=document.getElementById(id);if(el)el.onclick=downloadZip;
   }
+
+  // ---- Make your own model: color per part, local save, share code ----
+  const KEYS=['handle','battery','pisim','camera','sensors','lower','tip','accent'];
+  const NAMES={handle:'Handle',battery:'Battery',pisim:'Pi + SIM',camera:'Camera',sensors:'Sensors',lower:'Lower shaft',tip:'Tip',accent:'Accent collars'};
+  const DEFAULTS={handle:'#11141c',battery:'#11141c',pisim:'#11141c',camera:'#11141c',sensors:'#11141c',lower:'#11141c',tip:'#11141c',accent:'#e82632'};
+  const PRESETS={
+    flame:{handle:'#1a0b06',battery:'#2b1006',pisim:'#431407',camera:'#7c2d12',sensors:'#9a3412',lower:'#431407',tip:'#1a0b06',accent:'#ff6a00'},
+    ocean:{handle:'#082f49',battery:'#0c4a6e',pisim:'#075985',camera:'#0369a1',sensors:'#0284c7',lower:'#075985',tip:'#082f49',accent:'#22d3ee'},
+    galaxy:{handle:'#1e1b4b',battery:'#312e81',pisim:'#4c1d95',camera:'#6d28d9',sensors:'#7c3aed',lower:'#312e81',tip:'#1e1b4b',accent:'#f472b6'},
+    gold:{handle:'#292524',battery:'#44403c',pisim:'#57534e',camera:'#78716c',sensors:'#57534e',lower:'#44403c',tip:'#292524',accent:'#f59e0b'},
+    candy:{handle:'#831843',battery:'#9d174d',pisim:'#be185d',camera:'#db2777',sensors:'#ec4899',lower:'#be185d',tip:'#831843',accent:'#a3e635'}
+  };
+  const grid=document.getElementById('colorGrid'),inputs={};
+  for(const key of KEYS){
+    const row=document.createElement('label');row.className='color-row';
+    row.innerHTML=`<span>${NAMES[key]}</span>`;
+    const input=document.createElement('input');input.type='color';input.value=DEFAULTS[key];
+    input.oninput=()=>applyColors(readInputs(),false);
+    row.appendChild(input);grid.appendChild(row);inputs[key]=input;
+  }
+  function readInputs(){const o={};for(const k of KEYS)o[k]=inputs[k].value;return o;}
+  function applyColors(colors,updateInputs=true){
+    window.setCaneColors(colors);
+    if(updateInputs)for(const k of KEYS)if(colors[k])inputs[k].value=colors[k];
+  }
+  function encodeColors(colors){
+    const bytes=[];
+    for(const k of KEYS){const n=parseInt(colors[k].slice(1),16);bytes.push((n>>16)&255,(n>>8)&255,n&255);}
+    let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+    return 'hc1'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeColors(code){
+    if(!code||!code.startsWith('hc1'))return null;
+    try{
+      let b64=code.slice(3).replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length%4)b64+='=';
+      const bin=atob(b64);if(bin.length<24)return null;
+      const o={};
+      KEYS.forEach((k,i)=>{o[k]='#'+[0,1,2].map(j=>bin.charCodeAt(i*3+j).toString(16).padStart(2,'0')).join('');});
+      return o;
+    }catch(e){return null;}
+  }
+  // load order: share code in URL > saved local > defaults
+  const urlCode=(location.hash||'').replace(/^#\/?/,'')||new URLSearchParams(location.search).get('c')||'';
+  const fromUrl=decodeColors(urlCode);
+  if(fromUrl){applyColors(fromUrl);document.getElementById('shareOut').textContent='Loaded shared color scheme: '+urlCode;}
+  else{
+    try{const saved=JSON.parse(localStorage.getItem('hey-cane-colors')||'null');if(saved)applyColors(saved);}catch(e){}
+  }
+  document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyColors(PRESETS[b.dataset.preset]));
+  document.getElementById('saveColors').onclick=()=>{
+    localStorage.setItem('hey-cane-colors',JSON.stringify(readInputs()));
+    document.getElementById('shareOut').textContent='Saved on this device. It will load automatically next time.';
+  };
+  document.getElementById('resetColors').onclick=()=>{
+    applyColors(DEFAULTS);localStorage.removeItem('hey-cane-colors');
+    document.getElementById('shareOut').textContent='Reset to black + red.';
+  };
+  document.getElementById('shareColors').onclick=async()=>{
+    const code=encodeColors(readInputs());
+    const link=location.origin+'/cane/'+code;
+    localStorage.setItem('hey-cane-colors',JSON.stringify(readInputs()));
+    document.getElementById('shareOut').innerHTML='Your share link: <a href="'+link+'">'+link+'</a>';
+    try{await navigator.clipboard.writeText(link);
+      document.getElementById('shareOut').innerHTML+='<br>Copied! Send it to anyone — it opens your exact colors.';
+    }catch(e){}
+  };
 })();
