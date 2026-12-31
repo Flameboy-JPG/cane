@@ -238,11 +238,11 @@ function updateLabels(){
   el.style.left=(s.x+58)+'px';el.style.top=s.y+'px';labelsEl.appendChild(el);
  }
  if(!focused){
-  for(const sub of SUBPIECES){
+  let subIdx=0;for(const sub of SUBPIECES){subIdx++;
    if(!selected.has(sub.piece))continue;
    const s=project(sub.center);if(s.behind)continue;
    const el=document.createElement('div');el.className='label sub-label';el.textContent=sub.name;
-   el.style.left=(s.x-92)+'px';el.style.top=s.y+'px';labelsEl.appendChild(el);
+   el.style.left=(s.x-105-(subIdx%2)*46)+'px';el.style.top=(s.y+((subIdx%3)-1)*22)+'px';labelsEl.appendChild(el);
   }
  }
 }
@@ -266,7 +266,7 @@ stage.addEventListener('touchend',()=>pinch=0);
 function pick(e){
  const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(!focused){
-  for(const sub of SUBPIECES){
+  let subIdx=0;for(const sub of SUBPIECES){subIdx++;
    if(!selected.has(sub.piece))continue;
    const s=project(sub.center);
    if(Math.hypot(x-s.x,y-s.y)<70){focusSub(sub.id);return;}

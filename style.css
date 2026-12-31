@@ -80,5 +80,5 @@ footer{border-top:1px solid var(--line);padding:30px 28px;text-align:center;colo
 .share-field input,.share-field textarea{width:100%;margin-top:7px;background:#0b1019;color:white;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit}
 .shared-banner{margin-bottom:24px;background:linear-gradient(160deg,#1a1220,#0c111b);border:1px solid #4a2b3d;border-radius:24px;padding:24px}
 .shared-banner .btn{margin-right:10px;margin-top:10px}
-body.shared-model .topbar,body.shared-model .hero,body.shared-model #details,body.shared-model #assembly,body.shared-model #pricing,body.shared-model footer,body.shared-model .custom-panel,body.shared-model .notes-img{display:none!important}
+body.shared-model .topbar,body.shared-model .hero,body.shared-model #details,body.shared-model #assembly,body.shared-model #pricing,body.shared-model footer,body.shared-model .custom-panel,body.shared-model #design-notes,body.shared-model .notes-img{display:none!important}
 body.shared-model #viewer{padding-top:28px}
